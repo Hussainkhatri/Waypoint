@@ -1,8 +1,11 @@
-from flask import Flask, send_from_directory, request, jsonify
-import sqlite3, json
+from flask import Flask, send_from_directory, request, jsonify, abort
+import sqlite3, json, requests
 from datetime import datetime
 
 app = Flask(__name__, static_folder='dist', static_url_path='')
+
+GOOGLE_SHEET_WEBHOOK = "https://google.com"
+ADMIN_SECRET = "hussain2026"
 
 def init_db():
     conn = sqlite3.connect('waypoint.db')
@@ -12,30 +15,42 @@ def init_db():
     conn.commit()
     conn.close()
 
+def sync_to_google_sheet(entry_type, payload):
+    try:
+        requests.post(GOOGLE_SHEET_WEBHOOK, json={"type": entry_type, "payload": payload}, timeout=8)
+    except Exception as e:
+        print("Sheet sync error:", e)
+
 @app.route('/')
 def home():
     return send_from_directory(app.static_folder, 'index.html')
 
 @app.route('/api/startup', methods=['POST'])
 def save_startup():
+    payload = request.json
     conn = sqlite3.connect('waypoint.db')
     c = conn.cursor()
-    c.execute("INSERT INTO startups (time, data) VALUES (?, ?)", (datetime.now().strftime("%Y-%m-%d %H:%M"), json.dumps(request.json)))
+    c.execute("INSERT INTO startups (time, data) VALUES (?, ?)", (datetime.now().strftime("%Y-%m-%d %H:%M"), json.dumps(payload)))
     conn.commit()
     conn.close()
+    sync_to_google_sheet("startup", payload)
     return jsonify({"status": "ok"})
 
 @app.route('/api/student', methods=['POST'])
 def save_student():
+    payload = request.json
     conn = sqlite3.connect('waypoint.db')
     c = conn.cursor()
-    c.execute("INSERT INTO students (time, data) VALUES (?, ?)", (datetime.now().strftime("%Y-%m-%d %H:%M"), json.dumps(request.json)))
+    c.execute("INSERT INTO students (time, data) VALUES (?, ?)", (datetime.now().strftime("%Y-%m-%d %H:%M"), json.dumps(payload)))
     conn.commit()
     conn.close()
+    sync_to_google_sheet("student", payload)
     return jsonify({"status": "ok"})
 
 @app.route('/admin')
 def admin():
+    if request.args.get("key") != ADMIN_SECRET:
+        abort(404)
     conn = sqlite3.connect('waypoint.db')
     c = conn.cursor()
     c.execute("SELECT * FROM startups ORDER BY id DESC")
@@ -49,4 +64,3 @@ init_db()
 
 if __name__ == '__main__':
     app.run(debug=True)
-
