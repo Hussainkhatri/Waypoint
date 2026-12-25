@@ -14,12 +14,13 @@ def init_db():
     c.execute('CREATE TABLE IF NOT EXISTS students (id INTEGER PRIMARY KEY AUTOINCREMENT, time TEXT, data TEXT)')
     conn.commit()
     conn.close()
-
 def sync_to_google_sheet(entry_type, payload):
     try:
-        requests.post(GOOGLE_SHEET_WEBHOOK, json={"type": entry_type, "payload": payload}, timeout=8)
+        data_str = json.dumps({"type": entry_type, "payload": payload})
+        requests.get(GOOGLE_SHEET_WEBHOOK, params={"data": data_str}, timeout=10)
     except Exception as e:
         print("Sheet sync error:", e)
+
 
 @app.route('/')
 def home():
