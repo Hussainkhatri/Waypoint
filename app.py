@@ -4,8 +4,8 @@ from datetime import datetime
 
 app = Flask(__name__, static_folder='dist', static_url_path='')
 
-GOOGLE_SHEET_WEBHOOK = "https://google.com"
-ADMIN_SECRET = "hussain2026"
+GOOGLE_SHEET_WEBHOOK = "https://script.google.com/macros/s/AKfycby-aOya3AZ6O7TNwQNKffPcRPNxdfl-G6Pw0Nf7YqvtwKOy6Zd9j_fqm_8TEj9z71sr/exec"
+ADMIN_SECRET = "hussain040607"
 
 def init_db():
     conn = sqlite3.connect('waypoint.db')
