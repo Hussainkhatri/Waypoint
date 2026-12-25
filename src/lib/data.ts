@@ -7,7 +7,7 @@
 export const ORG = {
   name: "Waypoint",
   note: "working name",
-  email: "hello@waypoint.example",
+  email: "desk.waypoint@gmail.com",
   status: "Early-stage · building in public",
 };
 
